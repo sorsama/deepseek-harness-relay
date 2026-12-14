@@ -102,6 +102,7 @@ describe('first-run setup from the machine running the harness', () => {
     const form = await get('/relay/password')
     expect(form.status).toBe(200)
     expect(form.body).toContain('Set a password')
+    expect(form.body).toContain('href="/"')
     expect(auth.hasPassword).toBe(false)
 
     const submitted = await post('/relay/password', { password: 'a-long-test-password', confirm: 'a-long-test-password' })
@@ -128,6 +129,7 @@ describe('first-run setup from the machine running the harness', () => {
     const form = await get('/relay/password')
     expect(form.status).toBe(200)
     expect(form.body).toContain('Change the password')
+    expect(form.body).toContain('href="/"')
   }, 20_000)
 })
 
