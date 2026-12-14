@@ -39,6 +39,19 @@ const STORED_SECRET_VERSION = 1
 const SECRET_BYTES = 32
 
 /**
+ * Length of the per-session login nonce, in bytes.
+ *
+ * Harness 0.3.0 keys live browser Peers and device-hub entries by a fingerprint
+ * derived from `(authority, nonce)`, and synthesizes a legacy nonce from the
+ * cookie signature when the field is absent. Because the relay mints a fresh
+ * short-lived cookie per request, omitting `nonce` would change the signature
+ * on every call and create a new Peer per request. Generating one stable nonce
+ * per loaded session gives 0.3.0 one stable Peer while remaining valid on
+ * 0.1.7–0.2.2 harnesses, which ignore extra v1 payload keys.
+ */
+const NONCE_BYTES = 16
+
+/**
  * How long a minted cookie claims to be valid.
  *
  * Deliberately short. The harness rejects a cookie whose lifetime exceeds its
@@ -94,7 +107,14 @@ function cookieName(authority: string): string {
 
 /** Mints harness browser-session cookies for proxied requests. */
 export class HarnessSession {
-  private constructor(private readonly secret: Buffer) {}
+  private readonly nonce: string
+
+  private constructor(
+    private readonly secret: Buffer,
+    nonce: string = encodeBase64Url(randomBytes(NONCE_BYTES)),
+  ) {
+    this.nonce = nonce
+  }
 
   /**
    * Load the harness's cookie-signing secret.
@@ -131,6 +151,8 @@ export class HarnessSession {
     const expiresAt = issuedAt + LIFETIME_MS
     const body = encodeBase64Url(Buffer.from(JSON.stringify({
       version: COOKIE_PAYLOAD_VERSION,
+      deviceKind: 'unknown',
+      nonce: this.nonce,
       authority,
       issuedAt,
       expiresAt,

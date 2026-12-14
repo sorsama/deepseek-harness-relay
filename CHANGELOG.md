@@ -2,8 +2,22 @@
 
 ## [Unreleased]
 
+### Added
+
+- **Compatible with DeepSeek Harness 0.3.0.** Widens `engines.dsh` and the harness peer ranges to
+  `>=0.1.7-rc.2 <0.4.0-0` so the relay mounts on DSH `0.3.0-rc.1` / `0.3.0-rc.2` and `0.3.0`. (#21)
+
 ### Fixed
 
+- **Keep `/relay` reachable on DSH 0.3.0's authenticated web server.** Harness 0.3.0 changed
+  `ctx.webServer.register(...)` to require authentication by default, which would answer HTTP 401
+  to `/relay/health` discovery probes and loopback `/relay/*` pages before the relay's handler
+  runs. The `/relay` prefix route now declares `auth: 'anonymous'` while preserving the relay's
+  own loopback trust fence. (#21)
+- **Reuse one upstream Peer per relay session on DSH 0.3.0.** Minted upstream browser-session
+  cookies now include a stable 16-byte `nonce` and `deviceKind: 'unknown'` per loaded session so
+  harness 0.3.0's `TokenLoginPeers` maps all proxied requests to one stable Peer instead of
+  creating a new Peer on every request. (#21)
 - **The password page now has a way back to the harness.** Opening `/relay/password` from the
   desktop harness window replaced the app in place with only the password form and no link back,
   so anyone who opened it just to look had to set a password to return. The page now carries
