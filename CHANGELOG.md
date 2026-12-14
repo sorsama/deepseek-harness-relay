@@ -1,5 +1,15 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- **The password page now has a way back to the harness.** Opening `/relay/password` from the
+  desktop harness window replaced the app in place with only the password form and no link back,
+  so anyone who opened it just to look had to set a password to return. The page now carries
+  **Paired devices** and **Back to the harness** links in both the set and change states, matching
+  the other relay pages. (#20)
+
 ## 0.5.0 — 2026-11-26
 
 ### Added

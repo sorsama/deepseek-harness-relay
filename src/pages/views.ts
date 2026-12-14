@@ -118,7 +118,13 @@ export function passwordPage(options: {
     <button class="primary" type="submit">${options.hasPassword ? 'Replace password' : 'Set password'}</button>
   </form>
   <p class="caption">At least 10 characters. Only reachable from the machine running the harness${
-    options.hasPassword ? ', or with an existing session' : ''}.</p>`,
+    options.hasPassword ? ', or with an existing session' : ''}.</p>
+  <div class="actions">
+    <a class="btn outline" href="/relay/devices">Paired devices</a>
+  </div>
+  <div class="actions">
+    <a class="btn ghost" href="/">Back to the harness</a>
+  </div>`,
   })
 }
 
