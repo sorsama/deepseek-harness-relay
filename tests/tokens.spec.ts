@@ -104,6 +104,13 @@ function record(secret: Buffer): unknown {
   return { kind: 'grant', payload: { version: 1, secret: secret.toString('base64url') } }
 }
 
+/** Decode the JSON body of a signed `dsh-auth-*=v1.<body>.<sig>` cookie. */
+function decodeCookiePayload(cookie: string): Record<string, unknown> {
+  const value = cookie.slice(cookie.indexOf('=') + 1)
+  const body = value.split('.')[1] ?? ''
+  return JSON.parse(Buffer.from(body, 'base64url').toString('utf8')) as Record<string, unknown>
+}
+
 /** A plugin context whose credentials service answers with whatever `stored` holds. */
 function contextReading(read: () => unknown): Parameters<typeof HarnessSession.load>[0] {
   return {
@@ -165,5 +172,15 @@ describe('HarnessSessionResolver', () => {
     } as unknown as Parameters<typeof HarnessSession.load>[0]
     const resolver = new HarnessSessionResolver(ctx)
     await expect(resolver.cookieFor(AUTHORITY)).resolves.toBeUndefined()
+  })
+
+  it('keeps one stable 16-byte nonce across requests so harness 0.3.0 reuses one Peer', () => {
+    const session = HarnessSession.forTesting(randomBytes(32))
+    const first = decodeCookiePayload(session.cookieFor(AUTHORITY))
+    const second = decodeCookiePayload(session.cookieFor(AUTHORITY))
+    expect(first.deviceKind).toBe('unknown')
+    expect(typeof first.nonce).toBe('string')
+    expect(Buffer.from(first.nonce as string, 'base64url').byteLength).toBe(16)
+    expect(second.nonce).toBe(first.nonce)
   })
 })

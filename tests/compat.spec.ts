@@ -43,10 +43,14 @@ const ADMITTED = [
   '0.2.1-rc.3',
   '0.2.1',
   '0.2.2',
+  '0.2.3-alpha.4',
+  '0.3.0-rc.1',
+  '0.3.0-rc.2',
+  '0.3.0',
 ] as const
 
 /** Releases the range must keep out. */
-const REFUSED = ['0.1.5-rc.3', '0.1.6-alpha.2', '0.1.7-rc.1', '0.3.0-alpha.1', '0.3.0'] as const
+const REFUSED = ['0.1.5-rc.3', '0.1.6-alpha.2', '0.1.7-rc.1', '0.4.0-alpha.1', '0.4.0'] as const
 
 /** Every range the harness may evaluate: `engines.dsh`, and the peers it falls back to. */
 function ranges(): [string, string][] {

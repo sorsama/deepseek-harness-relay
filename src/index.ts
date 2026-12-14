@@ -19,6 +19,7 @@
  * @module dsh-relay
  */
 
+import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { Context } from '@deepseek-ai/cordis'
 // Activates the `ctx.webServer` Context merge. Type-only on purpose: this
 // plugin reads every harness capability through `ctx`, so it carries no
@@ -336,10 +337,14 @@ async function start(
   // a document navigation never does — an earlier version redirected every
   // `/relay` path, which handed the desktop window a self-signed certificate
   // it could not load and bricked the app. See `harness-origin.ts`.
-  const unroute = ctx.webServer.register({
-    kind: 'prefix',
+  const relayRoute = {
+    kind: 'prefix' as const,
     path: RELAY_PREFIX,
-    handler: (req, res) => {
+    // Harness 0.3.0 defaults WebRoute.auth to 'required', which would answer
+    // 401 to /relay/health discovery probes and loopback /relay/* pages before
+    // this handler runs. Older harnesses ignore the extra property.
+    auth: 'anonymous' as const,
+    handler: (req: IncomingMessage, res: ServerResponse) => {
       const address = req.socket.remoteAddress ?? ''
       const action = harnessOriginAction(req, isLoopbackAddress(address))
       if (action === 'refuse') {
@@ -386,7 +391,8 @@ async function start(
         }
       })
     },
-  })
+  }
+  const unroute = ctx.webServer.register(relayRoute)
   const untap = config.uiLink ? ctx.webServer.tapIndex(injectRelayLink) : () => undefined
   // Unconditional, and inert wherever it is not needed: the shim defines
   // nothing when the real `crypto.randomUUID` is there, which is every TLS
