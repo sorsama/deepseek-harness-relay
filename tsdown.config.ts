@@ -11,15 +11,13 @@
  * Getting it wrong is expensive. A `dsh.client` declaration whose bundle is
  * missing makes ClientModuleRegistry throw, and that failure is fatal to the
  * whole boot — `dsh web` exits and serves no web UI at all, loopback included.
- * `scripts/prepare.mjs` therefore withdraws the declaration rather than let a
- * failed client build take the harness down with it.
- *
- * `DSH_RELAY_FROM_SOURCE=1` builds straight from `src/` with no prior `tsc`
- * pass, which is how `scripts/prepare.mjs` makes a source install self-build
- * without project references or a typecheck.
+ * `pnpm build` runs `tsc -b` first, then these configs bundle both halves, and
+ * the shipped files under `lib/` are committed so GitHub installs need no
+ * build step. Run `pnpm build` after changing `src/`; CI checks that the
+ * committed outputs match a fresh build.
  */
 import { readFile } from 'node:fs/promises'
-import { basename, dirname, resolve as resolvePath, sep } from 'node:path'
+import { basename, dirname, relative, resolve as resolvePath, sep } from 'node:path'
 import { existsSync } from 'node:fs'
 import { transform } from 'lightningcss'
 import type { UserConfig } from 'tsdown'
@@ -55,7 +53,6 @@ const MODULE_TABLE = new Set([
 const CSS_PREFIX = '\0dsh-relay-css:'
 const CSS_SUFFIX = '.mjs'
 
-const fromSource = process.env.DSH_RELAY_FROM_SOURCE === '1'
 const isExternal = (specifier: string): boolean => EXTERNALS.some(pattern => pattern.test(specifier))
 
 /**
@@ -76,7 +73,7 @@ function stylesheetPath(source: string, importer: string): string {
 
 const nodeConfig: UserConfig = {
   name: ID,
-  entry: fromSource ? ['src/index.ts'] : ['lib/types/index.js'],
+  entry: ['lib/types/index.js'],
   outDir: 'lib',
   format: ['esm'],
   platform: 'node',
@@ -93,7 +90,7 @@ const nodeConfig: UserConfig = {
 
 const clientConfig: UserConfig = {
   name: `${ID}/client`,
-  entry: { client: fromSource ? 'src/client/index.ts' : 'lib/types/client/index.js' },
+  entry: { client: 'lib/types/client/index.js' },
   outDir: 'lib',
   format: 'cjs',
   platform: 'browser',
@@ -129,7 +126,10 @@ const clientConfig: UserConfig = {
     resolveId(source: string, importer: string | undefined) {
       if (!source.endsWith('.module.css')) return null
       const file = importer === undefined ? source : stylesheetPath(source, importer)
-      return `${CSS_PREFIX}${file}${CSS_SUFFIX}`
+      // Both the region comments and CSS module hashes include this path.
+      // Keep the checkout location and OS-specific separators out of the bundle.
+      const id = relative(process.cwd(), file).split(sep).join('/')
+      return `${CSS_PREFIX}${id}${CSS_SUFFIX}`
     },
     async load(virtualId: string) {
       if (!virtualId.startsWith(CSS_PREFIX)) return null
@@ -141,7 +141,11 @@ const clientConfig: UserConfig = {
         minify: true,
       })
       const classMap: Record<string, string> = {}
-      for (const [local, exported] of Object.entries(cssExports ?? {})) classMap[local] = exported.name
+      // lightningcss returns CSS module exports in an unstable order; sort them
+      // so a rebuild produces the same committed `lib/client.js` bytes.
+      for (const [local, exported] of Object.entries(cssExports ?? {}).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
+        classMap[local] = exported.name
+      }
       const tagId = `${ID}/${basename(file)}`
       const lines = [
         `const css = ${JSON.stringify(code.toString())};`,

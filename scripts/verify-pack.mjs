@@ -1,13 +1,14 @@
 /**
  * Packing a tree whose `lib/` is stale must not ship the stale runtime.
  *
- * `prepare` deliberately skips a checkout whose bundles already exist, so an
- * install never builds them twice. A publish from such a tree therefore packs
- * whatever `lib/` happened to hold — which is how the 0.2.1 npm tarball went
- * out with fresh declarations beside a runtime that predates the
- * harness-session change, and every request it proxied to a harness 0.1.2 or
- * later was answered 401. `prepack` owns the rebuild now; this guard poisons
- * the runtime, packs, and reads the bytes inside the tarball to prove it.
+ * The shipped bundles are committed so GitHub installs run no build, which
+ * means a publish from a working tree whose `src/` changed since the last
+ * build must not pack the stale `lib/` that happens to be checked out. That
+ * is how the 0.2.1 npm tarball went out with fresh declarations beside a
+ * runtime that predates the harness-session change, and every request it
+ * proxied to a harness 0.1.2 or later was answered 401. `prepack` owns the
+ * rebuild; this guard poisons the runtime, packs, and reads the bytes inside
+ * the tarball to prove it.
  */
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'

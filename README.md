@@ -21,7 +21,7 @@ The plugin installs straight from this repository, so the GitHub URL is all you 
 https://github.com/sorsama/deepseek-harness-relay
 ```
 
-The first install fetches the plugin's sources and builds them in a temporary copy on your machine, which takes a few seconds. pnpm refuses a git package's build script until you allow it, so the installer asks; choose **Allow these scripts and retry**. When it finishes, choose **Enable now**, or switch the bundle on in the list.
+The repository includes the built `lib/` files, so the install copies them straight into your profile. It runs no build script and does not need `pnpm` on your `PATH`. When it finishes, choose **Enable now**, or switch the bundle on in the list.
 
 **From a terminal.** The same URL works with the CLI, which forwards to pnpm inside the profile:
 
@@ -29,28 +29,19 @@ The first install fetches the plugin's sources and builds them in a temporary co
 dsh plugin --profile web add https://github.com/sorsama/deepseek-harness-relay
 ```
 
-For the desktop app, use **Plugins** inside the app, or target its profile:
+For the desktop app, use **Plugins** inside the app. To use the CLI instead, open Desktop once to initialize its profile, then quit it completely before running this command.
 
 ```sh
 dsh plugin --profile desktop add https://github.com/sorsama/deepseek-harness-relay
 ```
 
-If the terminal install stops with `allowBuilds`, copy the block pnpm printed into the profile's `pnpm-workspace.yaml` and run the same command again. It looks like this:
-
-```yaml
-allowBuilds:
-  'dsh-relay@https://codeload.github.com/sorsama/deepseek-harness-relay/tar.gz/<commit>': true
-```
-
-The **Plugins** dialog writes that permission for you.
-
-The URL installs whatever is on `main`, which is the latest release. To pin a release or a commit, use pnpm's shorthand with a tag or SHA:
+The URL installs the current default branch. To pin a revision, replace `<sha>` with a commit that includes the built `lib/` files. Older tags through `v0.5.1` build from source and can fail on Desktop.
 
 ```sh
-dsh plugin --profile web add 'github:sorsama/deepseek-harness-relay#v0.3.5'
+dsh plugin --profile web add 'github:sorsama/deepseek-harness-relay#<sha>'
 ```
 
-Prefer files that are already built? The npm package is the same code with `lib/` in it, and installing it runs no build script:
+To install a released version from npm instead of the Git repository:
 
 ```sh
 dsh plugin --profile web add dsh-relay
@@ -94,6 +85,7 @@ Harness 0.1.2 and later have a sign-in of their own (a browser session cookie). 
 
 | Harness | dsh-relay |
 |---|---|
+| 0.1.7-rc.2 through 0.3.x | **0.5.2** (tested on Desktop 0.3.0-rc.5) |
 | 0.1.7-rc.2 through 0.2.x | **0.3** (tested on 0.2.1-rc.3, 0.2.0-rc.2, and 0.1.7-rc.2) |
 | 0.1.2 through 0.1.5 | 0.2, installed from its git tag: `dsh plugin --profile web add github:sorsama/deepseek-harness-relay#v0.2.1`. The 0.2.1 package on npm shipped a stale build that can't authenticate to the harness. |
 | 0.1.1 and earlier | 0.1 |
@@ -211,7 +203,7 @@ pnpm test
 pnpm typecheck
 ```
 
-A GitHub install runs `scripts/prepare.mjs`, which does the same tsdown build on its own — no monorepo, no `tsc -b`, no typecheck — and withdraws the browser half rather than leaving the harness a bundle it refuses to boot with. Keep that script working when you change the build.
+`pnpm build` regenerates the shipped files under `lib/`: `lib/index.js`, `lib/client.js`, their source maps, and `lib/types/**/*.d.ts`. Those files are committed, because GitHub installs use them directly and never run a build. Run `pnpm build` after changing `src/`, commit the result, and let `pnpm test:pack` check that packing still rebuilds a stale bundle. CI rebuilds and fails if the committed files differ from a fresh build.
 
 [CONTRIBUTING.md](CONTRIBUTING.md) covers running a source checkout against a real harness and how releases work.
 

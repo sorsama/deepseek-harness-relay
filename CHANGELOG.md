@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.2 — 2026-12-24
+
+### Fixed
+
+- **Fixed GitHub installs on DeepSeek Harness Desktop.** Relay now ships prebuilt server and client
+  bundles. Installing from GitHub no longer runs `pnpm install` in a temporary checkout, so it works
+  without a global `pnpm` command or an `allowBuilds` entry. This fixes `ERR_PNPM_PREPARE_PACKAGE`
+  with `'pnpm' is not recognized` on Windows.
+- Client builds use relative stylesheet paths and sorted CSS exports. CI compares the committed
+  files with a fresh build on Windows and Linux. Packing still rebuilds the plugin before publishing.
+
 ## 0.5.1 — 2026-12-17
 
 ### Added

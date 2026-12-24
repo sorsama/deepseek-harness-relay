@@ -1,6 +1,6 @@
 {
   "name": "dsh-relay",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "Authenticated remote access for a DeepSeek Harness web profile: TLS, QR/passcode device pairing, password sign-in, and per-device revocation in front of an untouched loopback harness.",
   "keywords": [
     "dsh-plugin",
@@ -42,6 +42,7 @@
     "lib/types/**/*.d.ts",
     "cordis.patch.yml",
     "README.md",
+    "banner.jpg",
     "LICENSE"
   ],
   "dsh": {
@@ -58,7 +59,6 @@
   },
   "scripts": {
     "build": "tsc -b && tsdown",
-    "prepare": "node scripts/prepare.mjs",
     "prepack": "pnpm run build",
     "typecheck": "tsc -b --pretty",
     "test": "vitest run",

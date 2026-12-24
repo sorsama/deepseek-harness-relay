@@ -10,6 +10,8 @@ pnpm typecheck && pnpm lint && pnpm test
 pnpm build
 ```
 
+`pnpm build` regenerates the shipped files under `lib/`: `lib/index.js`, `lib/client.js`, their source maps, and `lib/types/**/*.d.ts`. Those files are committed so GitHub installs are prebuilt; commit them with any `src/` change. CI rebuilds and fails if the committed files differ from a fresh build.
+
 ## Running your checkout against a real harness
 
 The quickest way is to load this folder as an overlay instead of installing it:

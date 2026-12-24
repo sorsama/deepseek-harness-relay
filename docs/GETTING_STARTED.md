@@ -80,7 +80,7 @@ Want unreleased changes? You can install from GitHub. Pin a commit so a later pu
 npx @deepseek-ai/dsh plugin --profile web add github:sorsama/deepseek-harness-relay#<sha>
 ```
 
-That route builds from source, so pnpm may ask you to allow a build script.
+The repository carries the same built files, so a GitHub install runs no build script and does not need a build permission.
 
 ## Step 3: Restart the harness
 

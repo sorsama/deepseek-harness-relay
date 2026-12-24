@@ -19,8 +19,6 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
-      # The prepare script builds from source; the explicit build below is the
-      # signal we want, so keep install from doing it twice.
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - run: pnpm typecheck
       - run: pnpm lint
@@ -29,5 +27,10 @@ jobs:
       - name: the published entry points exist
         shell: bash
         run: test -f lib/index.js
+      - name: committed lib/ matches a fresh build
+        shell: bash
+        run: |
+          git diff --exit-code -- lib
+          test -z "$(git status --porcelain -- lib)"
       - name: packing rebuilds a stale runtime
         run: pnpm test:pack

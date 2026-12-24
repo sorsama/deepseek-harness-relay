@@ -1,5 +1,7 @@
 node_modules/
-lib/
+lib/types/**/*.js
+lib/types/**/*.js.map
+lib/types/**/*.d.ts.map
 *.tsbuildinfo
 .DS_Store
 *.log

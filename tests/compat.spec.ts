@@ -17,6 +17,7 @@ import { satisfies } from 'semver'
 import { describe, expect, it } from 'vitest'
 
 interface Manifest {
+  readonly scripts: Readonly<Record<string, string>>
   readonly engines: Readonly<Record<string, string>>
   readonly peerDependencies: Readonly<Record<string, string>>
   readonly dsh: { readonly client: { readonly inject: readonly string[] } }
@@ -46,6 +47,7 @@ const ADMITTED = [
   '0.2.3-alpha.4',
   '0.3.0-rc.1',
   '0.3.0-rc.2',
+  '0.3.0-rc.5',
   '0.3.0',
 ] as const
 
@@ -61,6 +63,10 @@ function ranges(): [string, string][] {
 }
 
 describe('declared harness compatibility', () => {
+  it('ships without a prepare hook so Desktop can install from Git with no pnpm on PATH', () => {
+    expect(manifest.scripts).not.toHaveProperty('prepare')
+  })
+
   it('declares engines.dsh and a range for every harness package the plugin binds to', () => {
     expect(manifest.engines.dsh, 'engines.dsh decides admission on its own').toBeTypeOf('string')
     for (const pkg of HARNESS_PEERS) {

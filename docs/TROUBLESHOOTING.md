@@ -17,6 +17,10 @@ Your profile directory is a pnpm workspace root, and some pnpm versions want you
 dsh plugin --profile web add -w dsh-relay
 ```
 
+### `ERR_PNPM_PREPARE_PACKAGE` with `'pnpm' is not recognized`
+
+`dsh-relay` 0.5.1 and earlier built from source during a GitHub install, and pnpm runs that build with `pnpm install`. The DeepSeek Harness desktop app bundles pnpm but does not add a `pnpm` command to `PATH`, so that install fails. Install the npm package (`dsh-relay`) or a newer commit that ships the built `lib/`; those installs run no build script and need no `allowBuilds` permission.
+
 ### `dsh-relay declares no dsh.bundle`
 
 The install didn't land properly. On Windows, the usual cause is installing from a local folder on a different drive from `~/.dsh`. pnpm writes a broken link in that case. Install from npm, or follow [Installing your checkout into a harness](../CONTRIBUTING.md#installing-your-checkout-into-a-harness), which uses a tarball.
